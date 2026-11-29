@@ -2872,14 +2872,14 @@ function renderItem(x){
   if(x.how) return `<li class="how"><b>So geht’s</b>${fmt(x.how)}</li>`;
   if(x.warn) return `<li class="warn"><b>Achtung</b>${fmt(x.warn)}</li>`;
   if(x.vid) return `<li class="vid">${fmt(x.vid)}</li>`;
-  if(x.neu) return `<li class="neu"><b>Neu · aus PDF</b>${fmt(x.neu)}</li>`;
+  if(x.neu) return `<li class="neu"><b>Neu</b>${fmt(x.neu)}</li>`;
   if(x.tbl){const [h,...rows]=x.tbl;return `<li class="tbl"><table><thead><tr>${h.map(c=>`<th>${fmt(c)}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map(c=>`<td>${fmt(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></li>`}
   return '';
 }
 function renderChapter(){
   const c=CH.find(x=>x.id===curCh);
   const n=Q.filter(q=>q.c===c.id).length;
-  document.getElementById('chapter').innerHTML = `<div class="chap-head"><div><span class="mono">Kapitel ${c.id}${(()=>{const k=c.sec.reduce((a,s)=>a+s.b.filter(x=>x&&x.neu).length,0);return k?` · <span style="color:var(--accent)">${k} neu aus PDF</span>`:''})()}</span><h2>${esc(c.t)}</h2></div><div class="actions" style="margin:0">${(()=>{const ev=Q.filter(q=>q.c===c.id&&isOpen(q.id)).length;return ev?`<button class="btn" id="chw">${ev} Fehler aus K${c.id} wiederholen</button>`:''})()}<button class="btn accent" id="chq">${n} Fragen zu K${c.id} üben</button></div></div>`+
+  document.getElementById('chapter').innerHTML = `<div class="chap-head"><div><span class="mono">Kapitel ${c.id}${(()=>{const k=c.sec.reduce((a,s)=>a+s.b.filter(x=>x&&x.neu).length,0);return k?` · <span style="color:var(--accent)">${k} neu</span>`:''})()}</span><h2>${esc(c.t)}</h2></div><div class="actions" style="margin:0">${(()=>{const ev=Q.filter(q=>q.c===c.id&&isOpen(q.id)).length;return ev?`<button class="btn" id="chw">${ev} Fehler aus K${c.id} wiederholen</button>`:''})()}<button class="btn accent" id="chq">${n} Fragen zu K${c.id} üben</button></div></div>`+
    mapHTML(c)+(c.sec.some(s=>s.b.some(x=>x&&x.vid))?`<p class="vidnote"><span class="vidbar"></span>Zeilen mit einem Strich links stammen aus den <b>Videos</b> zu diesem Kapitel.</p>`:'')+
    c.sec.map(s=>`<article class="sec"><h3>${esc(s.h)}</h3><ul>${s.b.map(renderItem).join('')}</ul></article>`).join('');
   document.getElementById('chq').onclick=()=>{setup.ch=[c.id];setup.filter='all';setup.type='all';setup.n=0;show('quiz');startQuiz()};
