@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="manifest" href="../manifest.webmanifest">
 <meta name="theme-color" content="#0A1428">
-<link rel="icon" type="image/svg+xml" href="../favicon.svg?v=2611291419">
-<link rel="icon" type="image/png" href="../favicon-32.png?v=2611291419">
+<link rel="icon" type="image/svg+xml" href="../favicon.svg?v=2611291443">
+<link rel="icon" type="image/png" href="../favicon-32.png?v=2611291443">
 <link rel="apple-touch-icon" href="../apple-touch-icon.png">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -766,6 +766,8 @@ button.pcal:hover{border-color:var(--ink);transform:translateY(-1px)}
 .tsr{font-size:1.15em;line-height:1;align-self:flex-end;margin-right:-.02em}
 .tsc{border-top:1px solid currentColor;padding:.08em .12em 0;display:inline-flex;align-items:center}
 .tbar{text-decoration:overline;text-decoration-thickness:1px}
+.tfr>span:last-child>.tsq:first-child{margin-top:.22em}
+.tfr>span:first-child{padding-bottom:.12em}
 .that{position:relative;display:inline-block}
 .that::before{content:"^";position:absolute;left:0;right:0;top:-.62em;text-align:center;font-size:.85em;font-style:normal}
 .tsum{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1;margin:0 .1em}
@@ -792,6 +794,8 @@ li .texb{text-align:left}
 .simgrade{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
 .simreview .pend{border-left-color:var(--warn-line)}
 th .tex{text-transform:none;letter-spacing:0}
+.fpdfrow{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:0 0 14px}
+.fpdfrow a{text-decoration:none}
 .symbar{display:flex;flex-wrap:wrap;gap:4px;align-items:center;margin:6px 0 0}
 .symlab{font-family:var(--mono);font-size:.7rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-right:4px}
 .symb{min-width:32px;height:30px;padding:0 7px;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink);font:inherit;font-size:.95rem;cursor:pointer}
@@ -858,7 +862,8 @@ const CFG = {
   examDay: 'Fr, 29.1.',
   source: 'Statistik I',
   bonus: [],
-  sim: {n:10, min:75, mix:{ms:5, open:5}}
+  sim: {n:10, min:75, mix:{ms:5, open:5}},
+  fpdf: 'statistik-1-formelsammlung.pdf'
 };
 
 const CH = [
@@ -2872,14 +2877,14 @@ function renderItem(x){
   if(x.how) return `<li class="how"><b>So geht’s</b>${fmt(x.how)}</li>`;
   if(x.warn) return `<li class="warn"><b>Achtung</b>${fmt(x.warn)}</li>`;
   if(x.vid) return `<li class="vid">${fmt(x.vid)}</li>`;
-  if(x.neu) return `<li class="neu"><b>Neu</b>${fmt(x.neu)}</li>`;
+  if(x.neu) return `<li>${fmt(x.neu)}</li>`; /* Ergänzungen = ganz normale Zeile, ohne Etikett */
   if(x.tbl){const [h,...rows]=x.tbl;return `<li class="tbl"><table><thead><tr>${h.map(c=>`<th>${fmt(c)}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map(c=>`<td>${fmt(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></li>`}
   return '';
 }
 function renderChapter(){
   const c=CH.find(x=>x.id===curCh);
   const n=Q.filter(q=>q.c===c.id).length;
-  document.getElementById('chapter').innerHTML = `<div class="chap-head"><div><span class="mono">Kapitel ${c.id}${(()=>{const k=c.sec.reduce((a,s)=>a+s.b.filter(x=>x&&x.neu).length,0);return k?` · <span style="color:var(--accent)">${k} neu</span>`:''})()}</span><h2>${esc(c.t)}</h2></div><div class="actions" style="margin:0">${(()=>{const ev=Q.filter(q=>q.c===c.id&&isOpen(q.id)).length;return ev?`<button class="btn" id="chw">${ev} Fehler aus K${c.id} wiederholen</button>`:''})()}<button class="btn accent" id="chq">${n} Fragen zu K${c.id} üben</button></div></div>`+
+  document.getElementById('chapter').innerHTML = `<div class="chap-head"><div><span class="mono">Kapitel ${c.id}</span><h2>${esc(c.t)}</h2></div><div class="actions" style="margin:0">${(()=>{const ev=Q.filter(q=>q.c===c.id&&isOpen(q.id)).length;return ev?`<button class="btn" id="chw">${ev} Fehler aus K${c.id} wiederholen</button>`:''})()}<button class="btn accent" id="chq">${n} Fragen zu K${c.id} üben</button></div></div>`+
    mapHTML(c)+(c.sec.some(s=>s.b.some(x=>x&&x.vid))?`<p class="vidnote"><span class="vidbar"></span>Zeilen mit einem Strich links stammen aus den <b>Videos</b> zu diesem Kapitel.</p>`:'')+
    c.sec.map(s=>`<article class="sec"><h3>${esc(s.h)}</h3><ul>${s.b.map(renderItem).join('')}</ul></article>`).join('');
   document.getElementById('chq').onclick=()=>{setup.ch=[c.id];setup.filter='all';setup.type='all';setup.n=0;show('quiz');startQuiz()};
@@ -2894,7 +2899,7 @@ function renderCards(){
   if(!card.deck.length) buildDeck();
   const c=card.deck[card.i]; const k=c[1];
   const knownN = card.deck.filter(x=>card.known[x[1]]).length;
-  v.innerHTML = `<div class="label">Kapitel</div>
+  v.innerHTML = `${CFG.fpdf?`<p class="fpdfrow"><a class="btn ghost" href="${CFG.fpdf}" target="_blank" rel="noopener">📄 Formelsammlung als PDF</a><span class="hint">alle Formeln auf einen Blick, zum Ausdrucken</span></p>`:''}<div class="label">Kapitel</div>
    <div class="chips" id="cchips"><button class="chip" data-c="0" aria-pressed="${!card.ch}">Alle <span class="mono">${CARDS.length}</span></button>${CH.map(x=>`<button class="chip" data-c="${x.id}" aria-pressed="${card.ch===x.id}"><span class="mono">K${x.id}</span>${esc(x.s)}</button>`).join('')}</div>
    <div class="cardbox"><button class="flip ${card.flipped?'on':''}" id="flip" aria-label="Karte umdrehen">
      <div class="face front"><span class="mono">K${c[0]} · ${esc(CHNAME[c[0]])}</span><div class="term">${esc(k)}</div><span class="mono">Erst Formel + Bedeutung selbst aufsagen · Tippen oder Leertaste zum Umdrehen</span></div>
@@ -4758,12 +4763,11 @@ planTabSync();focRender();setInterval(focTick,1000);achSoon();
 renderRail(); renderChapter(); renderCards();
 show(LS.get('tab','learn'));
 </script>
-
-<link rel="stylesheet" href="../tools.css?v=2611291419">
-<script src="../wlog.js?v=2611291419"></script>
-<script src="../account.js?v=2611291419"></script>
-<script src="../pdf.js?v=2611291419"></script>
-<script src="../report.js?v=2611291419"></script>
-<script src="../chat.js?v=2611291419"></script>
-<script src="../app.js?v=2611291419"></script>
+<link rel="stylesheet" href="../tools.css?v=2611291443">
+<script src="../wlog.js?v=2611291443"></script>
+<script src="../account.js?v=2611291443"></script>
+<script src="../pdf.js?v=2611291443"></script>
+<script src="../report.js?v=2611291443"></script>
+<script src="../chat.js?v=2611291443"></script>
+<script src="../app.js?v=2611291443"></script>
 </html>
