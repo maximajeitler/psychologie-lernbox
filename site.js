@@ -15,7 +15,7 @@ const FOLDERS=[
  {id:'geschichte',n:'Geschichte & Richtungen',a:'#B4521E',h:'#B9E3F4',lv:[
    {c:'A.1.a',n:'Einführung in Fächer, Geschichte und Richtungen der Psychologie',t:'VO',m:'A1',key:'gesch'}]},
  {id:'statistik',n:'Statistik & Methoden',a:'#5A36C9',h:'#FFC062',lv:[
-   {c:'A.1.b',n:'Psychologische Statistik I',t:'VO',m:'A1',key:'stat'},
+   {c:'A.1.b',n:'Psychologische Statistik I',t:'VO',m:'A1',key:'stat',url:'faecher/statistik-1.html'},
    {c:'A.2.b',n:'Wissenschaftliches Arbeiten: Forschungsmethoden',t:'VO',m:'A2'},
    {c:'B.a',n:'Psychologische Statistik II',t:'VO',m:'B'},
    {c:'B.b',n:'Anwendung statistischer Verfahren am Computer',t:'UE',m:'B'},
