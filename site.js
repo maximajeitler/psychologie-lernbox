@@ -13,7 +13,7 @@ const FOLDERS=[
  {id:'taetigkeit',n:'Tätigkeits­bereiche',a:'#0E6E7E',h:'#FFC6A5',lv:[
    {c:'A.2.a',n:'Tätigkeitsbereiche',t:'VO',m:'A2',key:'tb30',url:'faecher/taetigkeitsbereiche.html'}]},
  {id:'geschichte',n:'Geschichte & Richtungen',a:'#B4521E',h:'#B9E3F4',lv:[
-   {c:'A.1.a',n:'Einführung in Fächer, Geschichte und Richtungen der Psychologie',t:'VO',m:'A1',key:'gesch'}]},
+   {c:'A.1.a',n:'Einführung in Fächer, Geschichte und Richtungen der Psychologie',t:'VO',m:'A1',key:'gesch',url:'faecher/geschichte.html'}]},
  {id:'statistik',n:'Statistik & Methoden',a:'#5A36C9',h:'#FFC062',lv:[
    {c:'A.1.b',n:'Psychologische Statistik I',t:'VO',m:'A1',key:'stat',url:'faecher/statistik-1.html'},
    {c:'A.2.b',n:'Wissenschaftliches Arbeiten: Forschungsmethoden',t:'VO',m:'A2'},
