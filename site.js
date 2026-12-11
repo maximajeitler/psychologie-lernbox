@@ -286,8 +286,8 @@ function renderExams(){if(!document.getElementById('xlist')){renderHeroNext();re
   const fwfRow=fwfDone?`<div class="xrow" style="--a:${fl.f.a}"><div class="dt"><b>✓</b><small>FWF</small></div><div class="nm"><span class="t">Freie Wahlfächer</span><div class="tags"><span class="chip ok">✓ ${fE(doneEcts(fl))} ECTS geschafft</span>${fwfDone.map(it=>`<span class="chip">${esc(it.n||'Kurs')}${it.ec?' · '+fE(+it.ec)+' ECTS':''}</span>`).join('')}</div></div><div class="r"><a class="ib" href="noten.html">✎</a></div></div>`:'';
   const nDone=past.length+(fwfDone?1:0);
   const db=document.getElementById('donebox');db.hidden=!nDone;
-  const grades=past.filter(x=>x.r.res==='ok'&&x.r.grade).map(x=>x.r.grade);
-  document.getElementById('donesum').innerHTML=`Erledigt (${nDone})${grades.length?` <span class="avg">· Notenschnitt ${(grades.reduce((a,b)=>a+b,0)/grades.length).toFixed(2).replace('.',',')}</span>`:''}`;
+  const ns=notenStats(); /* gleicher Schnitt wie im Notenplaner (inkl. Freie Wahlfächer, ggf. ECTS-gewichtet) */
+  document.getElementById('donesum').innerHTML=`Erledigt (${nDone})${ns.avg!=null?` <span class="avg">· Notenschnitt ${fmtN(ns.avg)}</span>`:''}`;
   document.getElementById('xdone').innerHTML=past.slice().reverse().map(row).join('')+fwfRow;
   /* Monate */
   const months=[];for(let i=0;i<4;i++)months.push(new Date(today.getFullYear(),today.getMonth()+i,1));
@@ -644,7 +644,7 @@ function notenStats(){const gr=LV.filter(l=>!l.nx&&l.pm!=='TU');
   const done=gr.filter(l=>(X[l.key]||{}).grade>=1&&(X[l.key]||{}).grade<=4);
   const passedAll=LV.filter(l=>l.m!=='U'&&lvPassed(l)).length;
   const useE=done.length&&done.every(l=>ectsOf(l)>0);
-  const fg=fwfItems().filter(it=>it.g>=1&&it.g<=4&&+it.ec>0);
+  const fg=fwfItems().filter(it=>it.g>=1&&it.g<=4&&(!useE||+it.ec>0));
   const sumW=done.reduce((a,l)=>a+(useE?ectsOf(l):1),0)+fg.reduce((a,it)=>a+(useE?+it.ec:1),0),sumG=done.reduce((a,l)=>a+X[l.key].grade*(useE?ectsOf(l):1),0)+fg.reduce((a,it)=>a+it.g*(useE?+it.ec:1),0);
   const avg=sumW?sumG/sumW:null;
   const ects=LV.reduce((a,l)=>a+doneEcts(l),0);
